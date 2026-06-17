@@ -1,0 +1,434 @@
+import API from "./axios-client";
+import {
+  AllMembersInWorkspaceResponseType,
+  AllProjectPayloadType,
+  AllProjectResponseType,
+  AllTaskPayloadType,
+  AllTaskResponseType,
+  AnalyticsResponseType,
+  ChangeWorkspaceMemberRoleType,
+  CreateProjectPayloadType,
+  CreateTaskPayloadType,
+  EditTaskPayloadType,
+  CreateWorkspaceResponseType,
+  EditProjectPayloadType,
+  ProjectByIdPayloadType,
+  ProjectChatPayloadType,
+  ProjectChatResponseType,
+  ProjectMembersResponseType,
+  ProjectResponseType,
+} from "../types/api.type";
+import {
+  AllWorkspaceResponseType,
+  ChangeCurrentUserPasswordPayloadType,
+  CreateWorkspaceType,
+  CurrentUserResponseType,
+  LoginResponseType,
+  loginType,
+  registerType,
+  UpdateCurrentUserProfilePayloadType,
+  WorkspaceByIdResponseType,
+  EditWorkspaceType,
+} from "@/types/api.type";
+
+export const loginMutationFn = async (
+  data: loginType
+): Promise<LoginResponseType> => {
+  const response = await API.post("/auth/login", data);
+  return response.data;
+};
+
+export const registerMutationFn = async (data: registerType) =>
+  await API.post("/auth/register", data);
+
+export const logoutMutationFn = async () => await API.post("/auth/logout");
+
+export const getCurrentUserQueryFn =
+  async (): Promise<CurrentUserResponseType> => {
+    const response = await API.get(`/user/current`);
+    return response.data;
+  };
+
+export const updateCurrentUserProfileMutationFn = async ({
+  data,
+}: UpdateCurrentUserProfilePayloadType): Promise<CurrentUserResponseType> => {
+  const response = await API.put(`/user/profile`, data, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return response.data;
+};
+
+export const changeCurrentUserPasswordMutationFn = async (
+  data: ChangeCurrentUserPasswordPayloadType
+): Promise<{ message: string }> => {
+  const response = await API.put(`/user/password`, data);
+  return response.data;
+};
+
+//********* WORKSPACE ****************
+//************* */
+
+export const createWorkspaceMutationFn = async (
+  data: CreateWorkspaceType
+): Promise<CreateWorkspaceResponseType> => {
+  const response = await API.post(`/workspace/create/new`, data);
+  return response.data;
+};
+
+export const editWorkspaceMutationFn = async ({
+  workspaceId,
+  data,
+}: EditWorkspaceType) => {
+  const response = await API.put(`/workspace/update/${workspaceId}`, data);
+  return response.data;
+};
+
+export const getAllWorkspacesUserIsMemberQueryFn =
+  async (): Promise<AllWorkspaceResponseType> => {
+    const response = await API.get(`/workspace/all`);
+    return response.data;
+  };
+
+export const getWorkspaceByIdQueryFn = async (
+  workspaceId: string
+): Promise<WorkspaceByIdResponseType> => {
+  const response = await API.get(`/workspace/${workspaceId}`);
+  return response.data;
+};
+
+export const getMembersInWorkspaceQueryFn = async (
+  workspaceId: string
+): Promise<AllMembersInWorkspaceResponseType> => {
+  const response = await API.get(`/workspace/members/${workspaceId}`);
+  return response.data;
+};
+
+export const getWorkspaceAnalyticsQueryFn = async (
+  workspaceId: string
+): Promise<AnalyticsResponseType> => {
+  const response = await API.get(`/workspace/analytics/${workspaceId}`);
+  return response.data;
+};
+
+export const changeWorkspaceMemberRoleMutationFn = async ({
+  workspaceId,
+  data,
+}: ChangeWorkspaceMemberRoleType) => {
+  const response = await API.put(
+    `/workspace/change/member/role/${workspaceId}`,
+    data
+  );
+  return response.data;
+};
+
+export const deleteWorkspaceMutationFn = async (
+  workspaceId: string
+): Promise<{
+  message: string;
+  currentWorkspace: string;
+}> => {
+  const response = await API.delete(`/workspace/delete/${workspaceId}`);
+  return response.data;
+};
+
+//*******MEMBER ****************
+
+export const invitedUserJoinWorkspaceMutationFn = async (
+  iniviteCode: string
+): Promise<{
+  message: string;
+  workspaceId: string;
+}> => {
+  const response = await API.post(`/member/workspace/${iniviteCode}/join`);
+  return response.data;
+};
+
+export const getProjectInviteDetailsQueryFn = async (token: string) => {
+  const response = await API.get(`/member/project-invite/${token}`);
+  return response.data;
+};
+
+export const joinProjectInviteMutationFn = async (
+  token: string
+): Promise<{
+  message: string;
+  workspaceId: string;
+  projectId: string;
+}> => {
+  const response = await API.post(`/member/project-invite/${token}/join`);
+  return response.data;
+};
+
+//********* */
+//********* PROJECTS
+export const createProjectMutationFn = async ({
+  workspaceId,
+  data,
+}: CreateProjectPayloadType): Promise<ProjectResponseType> => {
+  const response = await API.post(
+    `/project/workspace/${workspaceId}/create`,
+    data
+  );
+  return response.data;
+};
+
+export const editProjectMutationFn = async ({
+  projectId,
+  workspaceId,
+  data,
+}: EditProjectPayloadType): Promise<ProjectResponseType> => {
+  const response = await API.put(
+    `/project/${projectId}/workspace/${workspaceId}/update`,
+    data
+  );
+  return response.data;
+};
+
+export const getProjectsInWorkspaceQueryFn = async ({
+  workspaceId,
+  pageSize = 10,
+  pageNumber = 1,
+}: AllProjectPayloadType): Promise<AllProjectResponseType> => {
+  const response = await API.get(
+    `/project/workspace/${workspaceId}/all?pageSize=${pageSize}&pageNumber=${pageNumber}`
+  );
+  return response.data;
+};
+
+export const getProjectByIdQueryFn = async ({
+  workspaceId,
+  projectId,
+}: ProjectByIdPayloadType): Promise<ProjectResponseType> => {
+  const response = await API.get(
+    `/project/${projectId}/workspace/${workspaceId}`
+  );
+  return response.data;
+};
+
+export const getProjectAnalyticsQueryFn = async ({
+  workspaceId,
+  projectId,
+}: ProjectByIdPayloadType): Promise<AnalyticsResponseType> => {
+  const response = await API.get(
+    `/project/${projectId}/workspace/${workspaceId}/analytics`
+  );
+  return response.data;
+};
+
+export const deleteProjectMutationFn = async ({
+  workspaceId,
+  projectId,
+}: ProjectByIdPayloadType): Promise<{
+  message: string;
+}> => {
+  const response = await API.delete(
+    `/project/${projectId}/workspace/${workspaceId}/delete`
+  );
+  return response.data;
+};
+
+export const getProjectMembersQueryFn = async ({
+  workspaceId,
+  projectId,
+}: ProjectByIdPayloadType): Promise<ProjectMembersResponseType> => {
+  const response = await API.get(
+    `/project/${projectId}/workspace/${workspaceId}/members`
+  );
+
+  return response.data;
+};
+
+export const updateProjectMembersMutationFn = async ({
+  workspaceId,
+  projectId,
+  memberIds,
+}: ProjectByIdPayloadType & {
+  memberIds: string[];
+}): Promise<ProjectMembersResponseType> => {
+  const response = await API.put(
+    `/project/${projectId}/workspace/${workspaceId}/members`,
+    {
+      memberIds,
+    }
+  );
+
+  return response.data;
+};
+
+export const createProjectInviteMutationFn = async ({
+  workspaceId,
+  projectId,
+}: ProjectByIdPayloadType): Promise<{
+  message: string;
+  inviteUrl: string;
+}> => {
+  const response = await API.post(
+    `/project/${projectId}/workspace/${workspaceId}/invite-link`
+  );
+
+  return response.data;
+};
+
+export const getProjectChatMessagesQueryFn = async ({
+  workspaceId,
+  projectId,
+  pageSize = 50,
+  pageNumber = 1,
+  attachmentsOnly = false,
+}: ProjectChatPayloadType): Promise<ProjectChatResponseType> => {
+  const response = await API.get(
+    `/project/${projectId}/workspace/${workspaceId}/chat/messages?pageSize=${pageSize}&pageNumber=${pageNumber}&attachmentsOnly=${attachmentsOnly}`
+  );
+
+  return response.data;
+};
+
+export const sendProjectChatMessageMutationFn = async ({
+  workspaceId,
+  projectId,
+  data,
+}: ProjectByIdPayloadType & {
+  data: FormData;
+}): Promise<{
+  message: string;
+}> => {
+  const response = await API.post(
+    `/project/${projectId}/workspace/${workspaceId}/chat/messages`,
+    data,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+
+  return response.data;
+};
+
+export const deleteProjectChatMessageMutationFn = async ({
+  workspaceId,
+  projectId,
+  messageId,
+}: ProjectByIdPayloadType & {
+  messageId: string;
+}): Promise<{
+  message: string;
+}> => {
+  const response = await API.delete(
+    `/project/${projectId}/workspace/${workspaceId}/chat/messages/${messageId}`
+  );
+
+  return response.data;
+};
+
+//*******TASKS ********************************
+//************************* */
+
+export const createTaskMutationFn = async ({
+  workspaceId,
+  projectId,
+  data,
+}: CreateTaskPayloadType) => {
+  const response = await API.post(
+    `/task/project/${projectId}/workspace/${workspaceId}/create`,
+    data
+  );
+  return response.data;
+};
+
+
+export const editTaskMutationFn = async ({
+  taskId,
+  projectId,
+  workspaceId,
+  data,
+}: EditTaskPayloadType): Promise<{message: string;}> => {
+  const response = await API.put(
+    `/task/${taskId}/project/${projectId}/workspace/${workspaceId}/update/`,
+    data
+  );
+  return response.data;
+};
+
+export const getAllTasksQueryFn = async ({
+  workspaceId,
+  keyword,
+  projectId,
+  assignedTo,
+  priority,
+  status,
+  dueDate,
+  pageNumber,
+  pageSize,
+}: AllTaskPayloadType): Promise<AllTaskResponseType> => {
+  const baseUrl = `/task/workspace/${workspaceId}/all`;
+
+  const queryParams = new URLSearchParams();
+  if (keyword) queryParams.append("keyword", keyword);
+  if (projectId) queryParams.append("projectId", projectId);
+  if (assignedTo) queryParams.append("assignedTo", assignedTo);
+  if (priority) queryParams.append("priority", priority);
+  if (status) queryParams.append("status", status);
+  if (dueDate) queryParams.append("dueDate", dueDate);
+  if (pageNumber) queryParams.append("pageNumber", pageNumber?.toString());
+  if (pageSize) queryParams.append("pageSize", pageSize?.toString());
+
+  const url = queryParams.toString() ? `${baseUrl}?${queryParams}` : baseUrl;
+  const response = await API.get(url);
+  return response.data;
+};
+
+export const deleteTaskMutationFn = async ({
+  workspaceId,
+  taskId,
+}: {
+  workspaceId: string;
+  taskId: string;
+}): Promise<{
+  message: string;
+}> => {
+  const response = await API.delete(
+    `task/${taskId}/workspace/${workspaceId}/delete`
+  );
+  return response.data;
+};
+
+//******* MEETINGS ********************************
+export const getWorkspaceMeetingsQueryFn = async (
+  workspaceId: string
+) => {
+  const response = await API.get(`/meetings/workspace/${workspaceId}`);
+  return response.data;
+};
+
+export const createMeetingMutationFn = async (data: any) => {
+  const response = await API.post(`/meetings`, data);
+  return response.data;
+};
+
+export const startMeetingMutationFn = async (meetingId: string) => {
+  const response = await API.post(`/meetings/${meetingId}/start`);
+  return response.data;
+};
+
+export const endMeetingMutationFn = async (meetingId: string) => {
+  const response = await API.post(`/meetings/${meetingId}/end`);
+  return response.data;
+};
+
+export const deleteMeetingMutationFn = async (meetingId: string) => {
+  const response = await API.delete(`/meetings/${meetingId}`);
+  return response.data;
+};
+
+export const getMeetingByIdQueryFn = async (meetingId: string) => {
+  const response = await API.get(`/meetings/${meetingId}`);
+  return response.data;
+};
+
+export const getMeetingStreamCredentialsQueryFn = async (meetingId: string) => {
+  const response = await API.get(`/meetings/${meetingId}/stream-token`);
+  return response.data;
+};
